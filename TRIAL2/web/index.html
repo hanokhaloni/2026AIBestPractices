@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Decision Log</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <h1>Decision Log</h1>
+      <button id="sign-out" class="quiet" hidden>Sign out</button>
+    </header>
+    <main>
+      <p id="message" role="alert" hidden></p>
+
+      <section id="welcome" hidden>
+        <h2>Client decisions, confirmed in writing</h2>
+        <p>Sign in to see the decisions of your projects.</p>
+        <button id="sign-in">Sign in</button>
+      </section>
+
+      <section id="workspace" hidden>
+        <div class="toolbar">
+          <label
+            >Project
+            <select id="project"></select
+          ></label>
+          <label
+            >Show
+            <select id="status">
+              <option value="">All decisions</option>
+              <option value="pending">Waiting for the client</option>
+              <option value="confirmed">Confirmed</option>
+              <option value="rejected">Rejected</option>
+            </select>
+          </label>
+          <button id="new" hidden>Record a decision</button>
+        </div>
+
+        <form id="record" hidden>
+          <h2>Record a decision</h2>
+          <label
+            >What was decided?
+            <input name="title" maxlength="200" required dir="auto" />
+          </label>
+          <label
+            >Details
+            <textarea name="detail" maxlength="4000" rows="4" required dir="auto"></textarea>
+          </label>
+          <label
+            >Effect on scope, schedule or cost
+            <textarea name="impact" maxlength="1000" rows="2" required dir="auto"></textarea>
+          </label>
+          <label>Decided on <input name="decidedOn" type="date" required /></label>
+          <div class="actions">
+            <button type="submit">Send to the client</button>
+            <button type="button" id="cancel" class="quiet">Cancel</button>
+          </div>
+        </form>
+
+        <ol id="decisions" aria-label="Decisions"></ol>
+        <p id="empty" hidden>No decisions here yet.</p>
+        <button id="more" class="quiet" hidden>Show older decisions</button>
+      </section>
+    </main>
+
+    <template id="card">
+      <li class="card">
+        <div class="card-top">
+          <h2 data-title dir="auto"></h2>
+          <span data-status class="status"></span>
+        </div>
+        <p data-detail dir="auto"></p>
+        <p><strong>Effect:</strong> <span data-impact dir="auto"></span></p>
+        <p data-recorded class="meta"></p>
+        <p data-responded class="meta" hidden></p>
+        <p data-reason dir="auto" hidden></p>
+        <form data-respond hidden>
+          <label>
+            Reason (required to reject)
+            <input name="reason" maxlength="1000" dir="auto" />
+          </label>
+          <div class="actions">
+            <button value="confirmed">Confirm</button>
+            <button value="rejected" class="danger">Reject</button>
+          </div>
+        </form>
+      </li>
+    </template>
+  </body>
+</html>
