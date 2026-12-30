@@ -1,0 +1,14 @@
+# To switch this on: cp TRIAL2/ci/dependabot.yml .github/dependabot.yml
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /TRIAL2
+    schedule: { interval: monthly }
+    groups:
+      minor-and-patch: { update-types: [minor, patch] }
+  - package-ecosystem: docker
+    directory: /TRIAL2
+    schedule: { interval: monthly }
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }

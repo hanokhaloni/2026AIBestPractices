@@ -1,0 +1,162 @@
+:root {
+  --ink: #1c2733;
+  --muted: #55636f;
+  --line: #d3dae0;
+  --surface: #ffffff;
+  --page: #f2f5f7;
+  --accent: #0b5c6b;
+  --good: #1d6b3c;
+  --bad: #a32a22;
+  --wait: #825300;
+  color: var(--ink);
+  background: var(--page);
+  font:
+    16px/1.5 system-ui,
+    sans-serif;
+}
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+body {
+  margin: 0;
+}
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.75rem max(1rem, calc((100vw - 48rem) / 2));
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+h1 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+h2 {
+  margin: 0;
+  font-size: 1.1rem;
+  overflow-wrap: anywhere;
+}
+main {
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 4rem;
+}
+label {
+  display: grid;
+  gap: 0.25rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+input,
+select,
+textarea,
+button {
+  font: inherit;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #7f8c97;
+  border-radius: 6px;
+}
+input,
+select,
+textarea {
+  width: 100%;
+  color: var(--ink);
+  background: var(--surface);
+}
+button {
+  color: #fff;
+  background: var(--accent);
+  border-color: var(--accent);
+  cursor: pointer;
+}
+button.quiet {
+  color: var(--accent);
+  background: transparent;
+}
+button.danger {
+  color: var(--bad);
+  background: transparent;
+  border-color: var(--bad);
+}
+button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+:focus-visible {
+  outline: 3px solid #e0a100;
+  outline-offset: 2px;
+}
+#message {
+  padding: 0.75rem 1rem;
+  color: var(--bad);
+  background: #fdeceb;
+  border-radius: 6px;
+}
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: end;
+  margin-bottom: 1.5rem;
+}
+#new {
+  margin-inline-start: auto;
+}
+#record,
+.card {
+  display: grid;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+  padding: 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+#decisions {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.card p {
+  margin: 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 1rem;
+}
+.card form {
+  display: grid;
+  gap: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--line);
+}
+.actions {
+  display: flex;
+  gap: 0.5rem;
+}
+.meta {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.status {
+  flex: none;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+.status[data-value='pending'] {
+  color: var(--wait);
+}
+.status[data-value='confirmed'] {
+  color: var(--good);
+}
+.status[data-value='rejected'] {
+  color: var(--bad);
+}

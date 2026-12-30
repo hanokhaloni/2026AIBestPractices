@@ -1,0 +1,1068 @@
+{
+  "openapi": "3.0.3",
+  "info": { "title": "Decision Log API", "version": "1.0.0" },
+  "components": {
+    "securitySchemes": { "bearer": { "type": "http", "scheme": "bearer", "bearerFormat": "JWT" } },
+    "schemas": {}
+  },
+  "paths": {
+    "/api/v1/projects": {
+      "get": {
+        "operationId": "listProjects",
+        "summary": "Projects the signed-in user belongs to",
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["items"],
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": ["id", "name", "role", "pendingCount"],
+                        "properties": {
+                          "id": { "type": "string", "format": "uuid" },
+                          "name": { "type": "string" },
+                          "role": { "type": "string", "enum": ["lead", "client", "viewer"] },
+                          "pendingCount": { "type": "integer" }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error, in the RFC 9457 problem format",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "Error, in the RFC 9457 problem format",
+                  "required": ["status", "code", "title", "correlationId"],
+                  "properties": {
+                    "status": { "type": "integer" },
+                    "code": { "type": "string" },
+                    "title": { "type": "string" },
+                    "correlationId": {
+                      "type": "string",
+                      "description": "Quote this when asking for support"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error, in the RFC 9457 problem format",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "Error, in the RFC 9457 problem format",
+                  "required": ["status", "code", "title", "correlationId"],
+                  "properties": {
+                    "status": { "type": "integer" },
+                    "code": { "type": "string" },
+                    "title": { "type": "string" },
+                    "correlationId": {
+                      "type": "string",
+                      "description": "Quote this when asking for support"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error, in the RFC 9457 problem format",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "Error, in the RFC 9457 problem format",
+                  "required": ["status", "code", "title", "correlationId"],
+                  "properties": {
+                    "status": { "type": "integer" },
+                    "code": { "type": "string" },
+                    "title": { "type": "string" },
+                    "correlationId": {
+                      "type": "string",
+                      "description": "Quote this when asking for support"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error, in the RFC 9457 problem format",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "Error, in the RFC 9457 problem format",
+                  "required": ["status", "code", "title", "correlationId"],
+                  "properties": {
+                    "status": { "type": "integer" },
+                    "code": { "type": "string" },
+                    "title": { "type": "string" },
+                    "correlationId": {
+                      "type": "string",
+                      "description": "Quote this when asking for support"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectId}/decisions": {
+      "get": {
+        "operationId": "listDecisions",
+        "summary": "Decisions of one project, newest first",
+        "parameters": [
+          {
+            "schema": { "type": "string", "enum": ["pending", "confirmed", "rejected"] },
+            "in": "query",
+            "name": "status",
+            "required": false
+          },
+          {
+            "schema": { "type": "string", "maxLength": 200 },
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "description": "nextCursor of the previous page"
+          },
+          {
+            "schema": { "type": "integer", "minimum": 1, "maximum": 100, "default": 20 },
+            "in": "query",
+            "name": "limit",
+            "required": false
+          },
+          {
+            "schema": { "type": "string", "format": "uuid" },
+            "in": "path",
+            "name": "projectId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["items", "nextCursor"],
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "projectId",
+                          "title",
+                          "detail",
+                          "impact",
+                          "decidedOn",
+                          "status",
+                          "recordedByName",
+                          "recordedAt",
+                          "respondedByName",
+                          "respondedAt",
+                          "responseReason"
+                        ],
+                        "properties": {
+                          "id": { "type": "string", "format": "uuid" },
+                          "projectId": { "type": "string", "format": "uuid" },
+                          "title": { "type": "string" },
+                          "detail": { "type": "string" },
+                          "impact": { "type": "string" },
+                          "decidedOn": { "type": "string", "format": "date" },
+                          "status": {
+                            "type": "string",
+                            "enum": ["pending", "confirmed", "rejected"]
+                          },
+                          "recordedByName": { "type": "string" },
+                          "recordedAt": { "type": "string", "format": "date-time" },
+                          "respondedByName": { "type": "string", "nullable": true },
+                          "respondedAt": {
+                            "type": "string",
+                            "format": "date-time",
+                            "nullable": true
+                          },
+                          "responseReason": { "type": "string", "nullable": true }
+                        }
+                      }
+                    },
+                    "nextCursor": { "type": "string", "nullable": true }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error, in the RFC 9457 problem format",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "Error, in the RFC 9457 problem format",
+                  "required": ["status", "code", "title", "correlationId"],
+                  "properties": {
+                    "status": { "type": "integer" },
+                    "code": { "type": "string" },
+                    "title": { "type": "string" },
+                    "correlationId": {
+                      "type": "string",
+                      "description": "Quote this when asking for support"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error, in the RFC 9457 problem format",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "Error, in the RFC 9457 problem format",
+                  "required": ["status", "code", "title", "correlationId"],
+                  "properties": {
+                    "status": { "type": "integer" },
+                    "code": { "type": "string" },
+                    "title": { "type": "string" },
+                    "correlationId": {
+                      "type": "string",
+                      "description": "Quote this when asking for support"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error, in the RFC 9457 problem format",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "Error, in the RFC 9457 problem format",
+                  "required": ["status", "code", "title", "correlationId"],
+                  "properties": {
+                    "status": { "type": "integer" },
+                    "code": { "type": "string" },
+                    "title": { "type": "string" },
+                    "correlationId": {
+                      "type": "string",
+                      "description": "Quote this when asking for support"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error, in the RFC 9457 problem format",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "Error, in the RFC 9457 problem format",
+                  "required": ["status", "code", "title", "correlationId"],
+                  "properties": {
+                    "status": { "type": "integer" },
+                    "code": { "type": "string" },
+                    "title": { "type": "string" },
+                    "correlationId": {
+                      "type": "string",
+                      "description": "Quote this when asking for support"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error, in the RFC 9457 problem format",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "Error, in the RFC 9457 problem format",
+                  "required": ["status", "code", "title", "correlationId"],
+                  "properties": {
+                    "status": { "type": "integer" },
+                    "code": { "type": "string" },
+                    "title": { "type": "string" },
+                    "correlationId": {
+                      "type": "string",
+                      "description": "Quote this when asking for support"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error, in the RFC 9457 problem format",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "Error, in the RFC 9457 problem format",
+                  "required": ["status", "code", "title", "correlationId"],
+                  "properties": {
+                    "status": { "type": "integer" },
+                    "code": { "type": "string" },
+                    "title": { "type": "string" },
+                    "correlationId": {
+                      "type": "string",
+                      "description": "Quote this when asking for support"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "recordDecision",
+        "summary": "Record a client decision (project lead only)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["title", "detail", "impact", "decidedOn"],
+                "properties": {
+                  "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+                  "detail": { "type": "string", "minLength": 1, "maxLength": 4000 },
+                  "impact": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1000,
+                    "description": "Effect on scope, schedule or cost"
+                  },
+                  "decidedOn": {
+                    "type": "string",
+                    "format": "date",
+                    "description": "Day the client decided"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": { "type": "string", "format": "uuid" },
+            "in": "path",
+            "name": "projectId",
+            "required": true
+          },
+          {
+            "schema": { "type": "string", "format": "uuid" },
+            "in": "header",
+            "name": "idempotency-key",
+            "required": true,
+            "description": "New UUID per form submit. Repeating it returns the first result."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Already recorded by an earlier identical request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "projectId",
+                    "title",
+                    "detail",
+                    "impact",
+                    "decidedOn",
+                    "status",
+                    "recordedByName",
+                    "recordedAt",
+                    "respondedByName",
+                    "respondedAt",
+                    "responseReason"
+                  ],
+                  "properties": {
+                    "id": { "type": "string", "format": "uuid" },
+                    "projectId": { "type": "string", "format": "uuid" },
+                    "title": { "type": "string" },
+                    "detail": { "type": "string" },
+                    "impact": { "type": "string" },
+                    "decidedOn": { "type": "string", "format": "date" },
+                    "status": { "type": "string", "enum": ["pending", "confirmed", "rejected"] },
+                    "recordedByName": { "type": "string" },
+                    "recordedAt": { "type": "string", "format": "date-time" },
+                    "respondedByName": { "type": "string", "nullable": true },
+                    "respondedAt": { "type": "string", "format": "date-time", "nullable": true },
+                    "responseReason": { "type": "string", "nullable": true }
+                  },
+                  "description": "Already recorded by an earlier identical request"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "projectId",
+                    "title",
+                    "detail",
+                    "impact",
+                    "decidedOn",
+                    "status",
+                    "recordedByName",
+                    "recordedAt",
+                    "respondedByName",
+                    "respondedAt",
+                    "responseReason"
+                  ],
+                  "properties": {
+                    "id": { "type": "string", "format": "uuid" },
+                    "projectId": { "type": "string", "format": "uuid" },
+                    "title": { "type": "string" },
+                    "detail": { "type": "string" },
+                    "impact": { "type": "string" },
+                    "decidedOn": { "type": "string", "format": "date" },
+                    "status": { "type": "string", "enum": ["pending", "confirmed", "rejected"] },
+                    "recordedByName": { "type": "string" },
+                    "recordedAt": { "type": "string", "format": "date-time" },
+                    "respondedByName": { "type": "string", "nullable": true },
+                    "respondedAt": { "type": "string", "format": "date-time", "nullable": true },
+                    "responseReason": { "type": "string", "nullable": true }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error, in the RFC 9457 problem format",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "Error, in the RFC 9457 problem format",
+                  "required": ["status", "code", "title", "correlationId"],
+                  "properties": {
+                    "status": { "type": "integer" },
+                    "code": { "type": "string" },
+                    "title": { "type": "string" },
+                    "correlationId": {
+                      "type": "string",
+                      "description": "Quote this when asking for support"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error, in the RFC 9457 problem format",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "Error, in the RFC 9457 problem format",
+                  "required": ["status", "code", "title", "correlationId"],
+                  "properties": {
+                    "status": { "type": "integer" },
+                    "code": { "type": "string" },
+                    "title": { "type": "string" },
+                    "correlationId": {
+                      "type": "string",
+                      "description": "Quote this when asking for support"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error, in the RFC 9457 problem format",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "Error, in the RFC 9457 problem format",
+                  "required": ["status", "code", "title", "correlationId"],
+                  "properties": {
+                    "status": { "type": "integer" },
+                    "code": { "type": "string" },
+                    "title": { "type": "string" },
+                    "correlationId": {
+                      "type": "string",
+                      "description": "Quote this when asking for support"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error, in the RFC 9457 problem format",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "Error, in the RFC 9457 problem format",
+                  "required": ["status", "code", "title", "correlationId"],
+                  "properties": {
+                    "status": { "type": "integer" },
+                    "code": { "type": "string" },
+                    "title": { "type": "string" },
+                    "correlationId": {
+                      "type": "string",
+                      "description": "Quote this when asking for support"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error, in the RFC 9457 problem format",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "Error, in the RFC 9457 problem format",
+                  "required": ["status", "code", "title", "correlationId"],
+                  "properties": {
+                    "status": { "type": "integer" },
+                    "code": { "type": "string" },
+                    "title": { "type": "string" },
+                    "correlationId": {
+                      "type": "string",
+                      "description": "Quote this when asking for support"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error, in the RFC 9457 problem format",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "Error, in the RFC 9457 problem format",
+                  "required": ["status", "code", "title", "correlationId"],
+                  "properties": {
+                    "status": { "type": "integer" },
+                    "code": { "type": "string" },
+                    "title": { "type": "string" },
+                    "correlationId": {
+                      "type": "string",
+                      "description": "Quote this when asking for support"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error, in the RFC 9457 problem format",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "Error, in the RFC 9457 problem format",
+                  "required": ["status", "code", "title", "correlationId"],
+                  "properties": {
+                    "status": { "type": "integer" },
+                    "code": { "type": "string" },
+                    "title": { "type": "string" },
+                    "correlationId": {
+                      "type": "string",
+                      "description": "Quote this when asking for support"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectId}/decisions/{decisionId}": {
+      "get": {
+        "operationId": "getDecision",
+        "summary": "One decision with its history",
+        "parameters": [
+          {
+            "schema": { "type": "string", "format": "uuid" },
+            "in": "path",
+            "name": "projectId",
+            "required": true
+          },
+          {
+            "schema": { "type": "string", "format": "uuid" },
+            "in": "path",
+            "name": "decisionId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "projectId",
+                    "title",
+                    "detail",
+                    "impact",
+                    "decidedOn",
+                    "status",
+                    "recordedByName",
+                    "recordedAt",
+                    "respondedByName",
+                    "respondedAt",
+                    "responseReason",
+                    "history"
+                  ],
+                  "properties": {
+                    "id": { "type": "string", "format": "uuid" },
+                    "projectId": { "type": "string", "format": "uuid" },
+                    "title": { "type": "string" },
+                    "detail": { "type": "string" },
+                    "impact": { "type": "string" },
+                    "decidedOn": { "type": "string", "format": "date" },
+                    "status": { "type": "string", "enum": ["pending", "confirmed", "rejected"] },
+                    "recordedByName": { "type": "string" },
+                    "recordedAt": { "type": "string", "format": "date-time" },
+                    "respondedByName": { "type": "string", "nullable": true },
+                    "respondedAt": { "type": "string", "format": "date-time", "nullable": true },
+                    "responseReason": { "type": "string", "nullable": true },
+                    "history": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": ["action", "actorName", "at"],
+                        "properties": {
+                          "action": {
+                            "type": "string",
+                            "enum": ["recorded", "confirmed", "rejected"]
+                          },
+                          "actorName": { "type": "string" },
+                          "at": { "type": "string", "format": "date-time" }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error, in the RFC 9457 problem format",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "Error, in the RFC 9457 problem format",
+                  "required": ["status", "code", "title", "correlationId"],
+                  "properties": {
+                    "status": { "type": "integer" },
+                    "code": { "type": "string" },
+                    "title": { "type": "string" },
+                    "correlationId": {
+                      "type": "string",
+                      "description": "Quote this when asking for support"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error, in the RFC 9457 problem format",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "Error, in the RFC 9457 problem format",
+                  "required": ["status", "code", "title", "correlationId"],
+                  "properties": {
+                    "status": { "type": "integer" },
+                    "code": { "type": "string" },
+                    "title": { "type": "string" },
+                    "correlationId": {
+                      "type": "string",
+                      "description": "Quote this when asking for support"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error, in the RFC 9457 problem format",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "Error, in the RFC 9457 problem format",
+                  "required": ["status", "code", "title", "correlationId"],
+                  "properties": {
+                    "status": { "type": "integer" },
+                    "code": { "type": "string" },
+                    "title": { "type": "string" },
+                    "correlationId": {
+                      "type": "string",
+                      "description": "Quote this when asking for support"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error, in the RFC 9457 problem format",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "Error, in the RFC 9457 problem format",
+                  "required": ["status", "code", "title", "correlationId"],
+                  "properties": {
+                    "status": { "type": "integer" },
+                    "code": { "type": "string" },
+                    "title": { "type": "string" },
+                    "correlationId": {
+                      "type": "string",
+                      "description": "Quote this when asking for support"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error, in the RFC 9457 problem format",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "Error, in the RFC 9457 problem format",
+                  "required": ["status", "code", "title", "correlationId"],
+                  "properties": {
+                    "status": { "type": "integer" },
+                    "code": { "type": "string" },
+                    "title": { "type": "string" },
+                    "correlationId": {
+                      "type": "string",
+                      "description": "Quote this when asking for support"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error, in the RFC 9457 problem format",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "Error, in the RFC 9457 problem format",
+                  "required": ["status", "code", "title", "correlationId"],
+                  "properties": {
+                    "status": { "type": "integer" },
+                    "code": { "type": "string" },
+                    "title": { "type": "string" },
+                    "correlationId": {
+                      "type": "string",
+                      "description": "Quote this when asking for support"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectId}/decisions/{decisionId}/response": {
+      "post": {
+        "operationId": "respondToDecision",
+        "summary": "Confirm or reject a decision (client contact only)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["answer"],
+                "properties": {
+                  "answer": { "type": "string", "enum": ["confirmed", "rejected"] },
+                  "reason": {
+                    "type": "string",
+                    "maxLength": 1000,
+                    "description": "Required when rejecting"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": { "type": "string", "format": "uuid" },
+            "in": "path",
+            "name": "projectId",
+            "required": true
+          },
+          {
+            "schema": { "type": "string", "format": "uuid" },
+            "in": "path",
+            "name": "decisionId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "projectId",
+                    "title",
+                    "detail",
+                    "impact",
+                    "decidedOn",
+                    "status",
+                    "recordedByName",
+                    "recordedAt",
+                    "respondedByName",
+                    "respondedAt",
+                    "responseReason"
+                  ],
+                  "properties": {
+                    "id": { "type": "string", "format": "uuid" },
+                    "projectId": { "type": "string", "format": "uuid" },
+                    "title": { "type": "string" },
+                    "detail": { "type": "string" },
+                    "impact": { "type": "string" },
+                    "decidedOn": { "type": "string", "format": "date" },
+                    "status": { "type": "string", "enum": ["pending", "confirmed", "rejected"] },
+                    "recordedByName": { "type": "string" },
+                    "recordedAt": { "type": "string", "format": "date-time" },
+                    "respondedByName": { "type": "string", "nullable": true },
+                    "respondedAt": { "type": "string", "format": "date-time", "nullable": true },
+                    "responseReason": { "type": "string", "nullable": true }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error, in the RFC 9457 problem format",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "Error, in the RFC 9457 problem format",
+                  "required": ["status", "code", "title", "correlationId"],
+                  "properties": {
+                    "status": { "type": "integer" },
+                    "code": { "type": "string" },
+                    "title": { "type": "string" },
+                    "correlationId": {
+                      "type": "string",
+                      "description": "Quote this when asking for support"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error, in the RFC 9457 problem format",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "Error, in the RFC 9457 problem format",
+                  "required": ["status", "code", "title", "correlationId"],
+                  "properties": {
+                    "status": { "type": "integer" },
+                    "code": { "type": "string" },
+                    "title": { "type": "string" },
+                    "correlationId": {
+                      "type": "string",
+                      "description": "Quote this when asking for support"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error, in the RFC 9457 problem format",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "Error, in the RFC 9457 problem format",
+                  "required": ["status", "code", "title", "correlationId"],
+                  "properties": {
+                    "status": { "type": "integer" },
+                    "code": { "type": "string" },
+                    "title": { "type": "string" },
+                    "correlationId": {
+                      "type": "string",
+                      "description": "Quote this when asking for support"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error, in the RFC 9457 problem format",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "Error, in the RFC 9457 problem format",
+                  "required": ["status", "code", "title", "correlationId"],
+                  "properties": {
+                    "status": { "type": "integer" },
+                    "code": { "type": "string" },
+                    "title": { "type": "string" },
+                    "correlationId": {
+                      "type": "string",
+                      "description": "Quote this when asking for support"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error, in the RFC 9457 problem format",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "Error, in the RFC 9457 problem format",
+                  "required": ["status", "code", "title", "correlationId"],
+                  "properties": {
+                    "status": { "type": "integer" },
+                    "code": { "type": "string" },
+                    "title": { "type": "string" },
+                    "correlationId": {
+                      "type": "string",
+                      "description": "Quote this when asking for support"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error, in the RFC 9457 problem format",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "Error, in the RFC 9457 problem format",
+                  "required": ["status", "code", "title", "correlationId"],
+                  "properties": {
+                    "status": { "type": "integer" },
+                    "code": { "type": "string" },
+                    "title": { "type": "string" },
+                    "correlationId": {
+                      "type": "string",
+                      "description": "Quote this when asking for support"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error, in the RFC 9457 problem format",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "Error, in the RFC 9457 problem format",
+                  "required": ["status", "code", "title", "correlationId"],
+                  "properties": {
+                    "status": { "type": "integer" },
+                    "code": { "type": "string" },
+                    "title": { "type": "string" },
+                    "correlationId": {
+                      "type": "string",
+                      "description": "Quote this when asking for support"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error, in the RFC 9457 problem format",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "Error, in the RFC 9457 problem format",
+                  "required": ["status", "code", "title", "correlationId"],
+                  "properties": {
+                    "status": { "type": "integer" },
+                    "code": { "type": "string" },
+                    "title": { "type": "string" },
+                    "correlationId": {
+                      "type": "string",
+                      "description": "Quote this when asking for support"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "servers": [{ "url": "/" }],
+  "security": [{ "bearer": [] }]
+}

@@ -1,0 +1,17 @@
+# The database for local development. Values here are not secrets and work only on this machine.
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: decisionlog
+      POSTGRES_PASSWORD: local-only
+      POSTGRES_DB: decisionlog
+    ports: ['127.0.0.1:5432:5432']
+    volumes: ['db-data:/var/lib/postgresql/data']
+    healthcheck:
+      test: ['CMD', 'pg_isready', '-U', 'decisionlog']
+      interval: 2s
+      retries: 15
+
+volumes:
+  db-data:

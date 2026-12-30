@@ -1,0 +1,48 @@
+# Prometheus rules. Each alert describes something a user feels, and links to its runbook entry.
+groups:
+  - name: decision-log
+    rules:
+      - alert: DecisionLogDown
+        expr: absent(up{job="decision-log"} == 1)
+        for: 2m
+        labels: { severity: '1', owner: team-lead }
+        annotations:
+          summary: No healthy instance is being measured
+          runbook: docs/runbook.md#service-is-down
+
+      - alert: DecisionLogErrors
+        expr: |
+          sum(rate(http_request_duration_seconds_count{job="decision-log",status=~"5.."}[5m]))
+            / sum(rate(http_request_duration_seconds_count{job="decision-log"}[5m])) > 0.02
+        for: 5m
+        labels: { severity: '2', owner: team-lead }
+        annotations:
+          summary: More than 2% of requests fail
+          runbook: docs/runbook.md#many-errors
+
+      - alert: DecisionLogSlow
+        expr: |
+          histogram_quantile(0.95, sum by (le) (
+            rate(http_request_duration_seconds_bucket{job="decision-log",route=~"/api/.*"}[5m])
+          )) > 0.3
+        for: 10m
+        labels: { severity: '3', owner: team-lead }
+        annotations:
+          summary: 95% of requests take longer than the agreed 300 ms
+          runbook: docs/runbook.md#slow-responses
+
+      - alert: DecisionLogNotificationsFailed
+        expr: max(notifications{job="decision-log",state="failed"}) > 0
+        for: 5m
+        labels: { severity: '3', owner: team-lead }
+        annotations:
+          summary: Some notifications were given up and need a person
+          runbook: docs/runbook.md#notifications-not-arriving
+
+      - alert: DecisionLogNotificationsDelayed
+        expr: max(notifications{job="decision-log",state="pending"}) > 50
+        for: 15m
+        labels: { severity: '3', owner: team-lead }
+        annotations:
+          summary: Notifications are piling up
+          runbook: docs/runbook.md#notifications-not-arriving

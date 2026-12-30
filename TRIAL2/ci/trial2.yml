@@ -1,0 +1,94 @@
+# GitHub runs workflows only from the repository root. To switch this on:
+#   mkdir -p .github/workflows && cp TRIAL2/ci/trial2.yml .github/workflows/
+name: TRIAL2
+
+on:
+  pull_request:
+    paths: ['TRIAL2/**', '.github/workflows/trial2.yml']
+  push:
+    branches: [main]
+    paths: ['TRIAL2/**', '.github/workflows/trial2.yml']
+  schedule:
+    - cron: '17 3 * * 1' # weekly, to catch new vulnerabilities in unchanged code
+
+permissions:
+  contents: read
+
+concurrency:
+  group: trial2-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    working-directory: TRIAL2
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: decisionlog
+          POSTGRES_PASSWORD: local-only
+          POSTGRES_DB: decisionlog
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U decisionlog" --health-interval 2s --health-retries 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: TRIAL2/.nvmrc
+          cache: npm
+          cache-dependency-path: TRIAL2/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run verify
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: browser-traces
+          path: TRIAL2/test-results
+          if-no-files-found: ignore
+
+  secrets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - run: >-
+          docker run --rm -v "$GITHUB_WORKSPACE:/repo"
+          ghcr.io/gitleaks/gitleaks:v8.30.1 git /repo --redact --verbose
+
+  code-scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          languages: javascript-typescript
+          source-root: TRIAL2
+      - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+
+  # One image per merge to main. Every environment gets this same file.
+  image:
+    if: github.event_name == 'push'
+    needs: [verify, secrets, code-scan]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: docker build --build-arg "APP_VERSION=$GITHUB_SHA" -t "decision-log:$GITHUB_SHA" .
+      - run: docker save "decision-log:$GITHUB_SHA" | gzip > decision-log.tar.gz
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: decision-log-${{ github.sha }}
+          path: TRIAL2/decision-log.tar.gz
